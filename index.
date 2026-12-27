@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập &amp; Kiểm tra Lịch sử: Bài 7, Bài 8, Bài 9</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #10b981;
+      --ok-tx: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-bd: #ef4444;
+      --bad-tx: #991b1b;
+      --exp-bg: #fffbeb;
+      --exp-bd: #f59e0b;
+      --exp-tx: #78350f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .bar {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stats {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.active {
+      background: #eff6ff;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    main {
+      max-width: 1040px;
+      margin: 14px auto;
+      padding: 0 14px 64px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .nav-dot {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+    .nav-dot.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); font-weight: 700; }
+    .nav-dot.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); font-weight: 700; }
+    .nav-dot.done { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      scroll-margin-top: 96px;
+    }
+    .q-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .q-text {
+      margin-top: 4px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      margin-top: 7px;
+      padding: 9px 12px;
+    }
+    .opt.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); font-weight: 600; }
+    .opt.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); font-weight: 600; }
+    .tf-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .tf-text { flex: 1 1 520px; font-size: 14px; }
+    .tf-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-btns button { width: auto; margin-top: 0; padding: 6px 12px; }
+    .tf-btns button.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); font-weight: 700; }
+    .tf-btns button.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-tx); font-weight: 700; }
+    .exp {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--exp-bg);
+      border-left: 4px solid var(--exp-bd);
+      color: var(--exp-tx);
+      font-size: 13.5px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .empty {
+      background: var(--card);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="stats" id="stats">Đã làm: 0/0 | Đúng: 0/0 | Sai: 0 | Điểm: --/10</div>
+      <div class="controls">
+        <button id="btnMode" class="primary">Chấm ngay: BẬT</button>
+        <button id="btnSubmit" style="display:none;">Nộp bài</button>
+        <button id="btnExp" class="active">Tự hiện giải thích: BẬT</button>
+        <button id="btnShuffleQ">Xáo trộn câu</button>
+        <button id="btnShuffleOpt">Xáo đáp án: TẮT</button>
+        <button id="btnRestoreOrder">Thứ tự gốc</button>
+        <button id="btnWrongOnly">Chỉ xem câu sai: TẮT</button>
+        <button id="btnLoadB9">Nạp Bài 9 cũ (22/24)</button>
+        <button id="btnReset">Làm lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div class="nav-grid" id="navGrid"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    const TABS = [
+      { id: "all", label: "Tất cả" },
+      { id: "b7-mcq", label: "Bài 7 – Phần I" },
+      { id: "b7-tf", label: "Bài 7 – Đ/S" },
+      { id: "b9-tf", label: "Bài 9 – Đ/S" },
+      { id: "b78-mcq", label: "Đề 23/11 – Phần I" },
+      { id: "b78-tf", label: "Đề 23/11 – Đ/S" }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: "b7-1", group: "b7-mcq", type: "mcq", label: "Bài 7 – Câu 1",
+        q: "Cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam bùng nổ (1945) trong bối cảnh quốc tế nào sau đây?",
+        opts: {
+          A: "Nhân dân Việt Nam đã trở thành người làm chủ đất nước.",
+          B: "Lực lượng vũ trang ba thứ quân có sự phát triển vượt bậc.",
+          C: "Phong trào giải phóng dân tộc ở các nước thuộc địa phát triển.",
+          D: "Chế độ xã hội mới, tiến bộ ở Việt Nam đang được củng cố."
+        },
+        ans: "C",
+        exp: "Bối cảnh quốc tế là phong trào giải phóng dân tộc ở các nước thuộc địa phát triển; A và D là yếu tố trong nước."
+      },
+      {
+        id: "b7-3", group: "b7-mcq", type: "mcq", label: "Bài 7 – Câu 3",
+        q: "Sau Cách mạng tháng Tám năm 1945, thực dân đế quốc nào sau đây đã quay trở lại xâm lược Việt Nam?",
+        opts: { A: "Anh.", B: "Pháp.", C: "Mỹ.", D: "Nhật." },
+        ans: "B",
+        exp: "Thực dân Pháp đánh úp trụ sở UBND Nam Bộ (23-9-1945), mở đầu cuộc xâm lược lần hai."
+      },
+      {
+        id: "b7-8", group: "b7-mcq", type: "mcq", label: "Bài 7 – Câu 8",
+        q: "Sự kiện nào trực tiếp dẫn đến cuộc kháng chiến toàn quốc chống thực dân Pháp bùng nổ ngày 19-12-1946?",
+        opts: {
+          A: "Quân Pháp đánh úp trụ sở Ủy ban nhân dân Nam Bộ.",
+          B: "Pháp gửi tối hậu thư cho Chính phủ Việt Nam Dân chủ Cộng hòa.",
+          C: "Chủ tịch Hồ Chí Minh ra \"Lời kêu gọi Toàn quốc kháng chiến\".",
+          D: "Quân Pháp mở chiến dịch tấn công quy mô lớn lên Việt Bắc."
+        },
+        ans: "C",
+        exp: "Lời kêu gọi Toàn quốc kháng chiến là dấu mốc trực tiếp phát động kháng chiến toàn quốc."
+      },
+      {
+        id: "b7-33", group: "b7-mcq", type: "mcq", label: "Bài 7 – Câu 33",
+        q: "Nội dung nào sau đây không phản ánh đúng ý nghĩa thắng lợi của chiến dịch Việt Bắc thu - đông (1947)?",
+        opts: {
+          A: "Chứng tỏ sự đúng đắn trong đường lối kháng chiến của Đảng.",
+          B: "Buộc thực dân Pháp chuyển từ đánh nhanh thắng nhanh sang đánh lâu dài.",
+          C: "Quân đội Việt Nam giành quyền chủ động trên chiến trường chính Bắc Bộ.",
+          D: "Mở ra giai đoạn mới của cuộc kháng chiến chống thực dân Pháp xâm lược."
+        },
+        ans: "D",
+        exp: "Bẫy thường gặp: Chiến dịch Biên giới thu - đông (1950) mới mở ra bước phát triển mới của cuộc kháng chiến."
+      },
+      {
+        id: "b7-tf-1", group: "b7-tf", type: "tf", label: "Bài 7 – Phần II Câu 1",
+        q: "Đánh giá các nhận định về Lời kêu gọi toàn quốc kháng chiến (19-12-1946):",
+        items: [
+          { k: "a", text: "Ngày 19-12-1946, Chủ tịch Hồ Chí Minh ra Lời kêu gọi chống Pháp và đế quốc Mỹ.", ans: false, exp: "Thời điểm 19-12-1946 chống thực dân Pháp xâm lược; Mỹ chưa can thiệp trực tiếp như giai đoạn sau." },
+          { k: "b", text: "Cho thấy thiện chí hòa bình của dân tộc Việt Nam và dã tâm xâm lược của Pháp.", ans: true, exp: "Đúng với nội dung tư liệu." },
+          { k: "c", text: "Là sự kiện mở đầu cuộc kháng chiến chống thực dân Pháp.", ans: true, exp: "Đúng." },
+          { k: "d", text: "Ra lời kêu gọi kháng chiến luôn là vấn đề có tính quy luật của lịch sử chiến tranh cách mạng Việt Nam.", ans: true, exp: "Đúng với nhận định khái quát của phiếu ôn." }
+        ]
+      },
+      {
+        id: "b9-2", group: "b9-tf", type: "tf", label: "Bài 9 – Câu 2",
+        q: "Đánh giá các nhận định về chiến tranh bảo vệ Tổ quốc biên giới Tây Nam và phía Bắc:",
+        items: [
+          { k: "a", text: "Trong những năm 70–80 của thế kỉ XX, nhân dân Việt Nam phải tiến hành chiến tranh bảo vệ biên giới Tây Nam và phía Bắc.", ans: true, exp: "Đúng với tư liệu." },
+          { k: "b", text: "Cuộc chiến tranh bảo vệ biên giới phía Tây Nam không chỉ diễn ra trên lãnh thổ Việt Nam mà còn trên lãnh thổ Cam-pu-chia.", ans: true, exp: "Đúng." },
+          { k: "c", text: "Chiến thắng biên giới Tây Nam tạo điều kiện tiên quyết để thắng lợi ở biên giới phía Bắc.", ans: true, exp: "Hay nhầm chữ 'tiên quyết'; theo đáp án chuẩn của phiếu, thắng lợi Tây Nam tạo nền tảng/điều kiện quan trọng trực tiếp cho phía Bắc." },
+          { k: "d", text: "Hai cuộc chiến tranh có sự tương đồng về bối cảnh, tính chất điển hình và đối tượng tác chiến.", ans: false, exp: "Sai: khác nhau về đối tượng tác chiến trực tiếp." }
+        ]
+      },
+      {
+        id: "b9-5", group: "b9-tf", type: "tf", label: "Bài 9 – Câu 5",
+        q: "Đánh giá các nhận định về chủ quyền quần đảo Hoàng Sa và Trường Sa:",
+        items: [
+          { k: "a", text: "Trong các thập niên 80–90 của thế kỉ XX, Việt Nam nhiều lần công bố 'Sách trắng' đấu tranh pháp lý.", ans: true, exp: "Lỗi hay gặp: Việt Nam công bố Sách trắng các năm 1979, 1981, 1988 khẳng định chủ quyền." },
+          { k: "b", text: "Quần đảo Trường Sa thuộc chủ quyền Việt Nam nhưng từng bị Trung Quốc gây xung đột vũ trang.", ans: true, exp: "Đúng với sự kiện tháng 3-1988." },
+          { k: "c", text: "Tuyên bố năm 1988 khẳng định đáp trả quân sự đối với hành động gây xung đột vũ trang.", ans: false, exp: "Việt Nam ưu tiên biện pháp hòa bình, pháp lý và ngoại giao." },
+          { k: "d", text: "Thành lập đơn vị hành chính tại Trường Sa là biện pháp bảo vệ chủ quyền.", ans: true, exp: "Đúng." }
+        ]
+      },
+      {
+        id: "b78-1", group: "b78-mcq", type: "mcq", label: "Đề 23/11 – Câu 1",
+        q: "Nội dung nào sau đây là bối cảnh bùng nổ Cách mạng tháng Tám năm 1945 ở Việt Nam?",
+        opts: { A: "Phát xít Nhật đầu hàng Đồng minh.", B: "Đế quốc Mỹ nhảy vào Đông Dương.", C: "Thực dân Pháp bị mất hết thuộc địa.", D: "Chế độ phong kiến đã bị sụp đổ." },
+        ans: "A",
+        exp: "Nhật đầu hàng Đồng minh (8-1945) tạo thời cơ khách quan trực tiếp."
+      },
+      {
+        id: "b78-2", group: "b78-mcq", type: "mcq", label: "Đề 23/11 – Câu 2",
+        q: "Một trong những tỉnh lị giành được chính quyền sớm nhất trong Cách mạng tháng Tám (1945) ở Việt Nam là",
+        opts: { A: "Tây Ninh.", B: "Bắc Giang.", C: "Thái Nguyên.", D: "Thái Bình." },
+        ans: "B",
+        exp: "Bắc Giang là một trong những địa phương giành chính quyền tỉnh lị sớm nhất."
+      },
+      {
+        id: "b78-tf-4", group: "b78-tf", type: "tf", label: "Đề 23/11 – Phần II Câu 4 (ASEAN)",
+        q: "Đánh giá các nhận định về bảng mốc ASEAN (1967–2015):",
+        items: [
+          { k: "a", text: "Bảng thông tin thể hiện một số sự kiện tiêu biểu về sự thành lập và phát triển của ASEAN.", ans: true, exp: "Đúng." },
+          { k: "b", text: "Cộng đồng ASEAN ra đời với cơ chế hợp tác sâu rộng hơn.", ans: true, exp: "Đúng." },
+          { k: "c", text: "Từ sáu nước sáng lập, đến nay ASEAN mở rộng với sự tham gia của tất cả quốc gia trong khu vực.", ans: false, exp: "Sai ở cụm 'tất cả các quốc gia trong khu vực'." },
+          { k: "d", text: "Hiệp ước Bali (1976) là văn kiện quan trọng đánh dấu khởi sắc trong phát triển ASEAN.", ans: true, exp: "Đúng." }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "lich_su_html_final_v1";
+    const defaultState = {
+      tab: "all",
+      order: QUESTIONS.map(q => q.id),
+      shuffleOpt: false,
+      optSeed: 1,
+      ans: {},
+      openExp: {},
+      instant: true,
+      submitted: false,
+      autoExp: true,
+      wrongOnly: false
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = {
+          ...defaultState,
+          ...saved,
+          order: Array.isArray(saved.order) && saved.order.length === QUESTIONS.length ? saved.order : defaultState.order,
+          ans: saved.ans && typeof saved.ans === "object" ? saved.ans : {},
+          openExp: saved.openExp && typeof saved.openExp === "object" ? saved.openExp : {}
+        };
+      }
+    } catch (_) {}
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fisherYates(arr, rng = Math.random) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function seededRng(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function getOrderedQuestions() {
+      const map = new Map(QUESTIONS.map(q => [q.id, q]));
+      return state.order.map(id => map.get(id)).filter(Boolean);
+    }
+
+    function getOptionEntries(q) {
+      const entries = Object.entries(q.opts);
+      if (!state.shuffleOpt) return entries;
+      const hash = q.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + state.optSeed * 97;
+      return fisherYates(entries, seededRng(hash));
+    }
+
+    function showFeedback() {
+      return state.instant || state.submitted;
+    }
+
+    function computeStats() {
+      let totalUnits = 0, okUnits = 0, badUnits = 0, doneQuestions = 0;
+      const wrongIds = new Set();
+      const statusMap = new Map();
+
+      for (const q of QUESTIONS) {
+        if (q.type === "mcq") {
+          totalUnits += 1;
+          const p = state.ans[q.id];
+          if (!p) {
+            statusMap.set(q.id, "none");
+          } else {
+            doneQuestions += 1;
+            if (p === q.ans) {
+              okUnits += 1;
+              statusMap.set(q.id, "ok");
+            } else {
+              badUnits += 1;
+              wrongIds.add(q.id);
+              statusMap.set(q.id, "bad");
+            }
+          }
+        } else {
+          totalUnits += q.items.length;
+          let answered = 0, ok = 0, bad = 0;
+          for (const it of q.items) {
+            const v = state.ans[`${q.id}_${it.k}`];
+            if (typeof v === "boolean") {
+              answered += 1;
+              if (v === it.ans) { okUnits += 1; ok += 1; }
+              else { badUnits += 1; bad += 1; }
+            }
+          }
+          if (answered === q.items.length) doneQuestions += 1;
+          if (bad > 0) wrongIds.add(q.id);
+          if (bad > 0) statusMap.set(q.id, "bad");
+          else if (answered === q.items.length && ok === q.items.length) statusMap.set(q.id, "ok");
+          else if (answered > 0) statusMap.set(q.id, "done");
+          else statusMap.set(q.id, "none");
+        }
+      }
+      return { totalUnits, okUnits, badUnits, doneQuestions, wrongIds, statusMap };
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("tabs");
+      wrap.innerHTML = "";
+      for (const t of TABS) {
+        const b = document.createElement("button");
+        b.textContent = t.label;
+        b.className = state.tab === t.id ? "active" : "";
+        b.onclick = () => { state.tab = t.id; save(); render(); };
+        wrap.appendChild(b);
+      }
+    }
+
+    function render() {
+      renderTabs();
+      const stats = computeStats();
+      const graded = showFeedback();
+      const ordered = getOrderedQuestions().filter(q => state.tab === "all" || q.group === state.tab);
+
+      const nav = document.getElementById("navGrid");
+      nav.innerHTML = "";
+      ordered.forEach((q, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "nav-dot";
+        dot.textContent = String(idx + 1);
+        const st = stats.statusMap.get(q.id);
+        if (graded) {
+          if (st === "ok") dot.classList.add("ok");
+          else if (st === "bad") dot.classList.add("bad");
+          else if (st === "done") dot.classList.add("done");
+        } else if (st !== "none") {
+          dot.classList.add("done");
+        }
+        dot.onclick = () => {
+          const el = document.getElementById(card-${q.id});
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        nav.appendChild(dot);
+      });
+
+      const visible = state.wrongOnly ? ordered.filter(q => stats.wrongIds.has(q.id)) : ordered;
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = state.wrongOnly ? "Không có câu sai nào trong mục đang chọn." : "Không có câu hỏi.";
+        app.appendChild(empty);
+      }
+
+      visible.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.id = card-${q.id};
+        card.innerHTML = <div class="q-label">#${idx + 1} • ${q.label}</div><div class="q-text">${q.q}</div>;
+
+        if (q.type === "mcq") {
+          const picked = state.ans[q.id];
+          const entries = getOptionEntries(q);
+          entries.forEach(([origKey, txt], i) => {
+            const displayKey = state.shuffleOpt ? ["A", "B", "C", "D"][i] : origKey;
+            const btn = document.createElement("button");
+            btn.className = "opt";
+            let badge = "";
+            if (graded && picked) {
+              if (origKey === q.ans) { btn.classList.add("ok"); badge = "✓ Đúng"; }
+              else if (origKey === picked) { btn.classList.add("bad"); badge = "✗ Bạn chọn"; }
+            } else if (!graded && picked === origKey) {
+              btn.classList.add("active");
+              badge = "Đã chọn";
+            }
+            btn.innerHTML = <span>${displayKey}. ${txt}</span><span style="font-size:12px">${badge}</span>;
+            btn.onclick = () => { state.ans[q.id] = origKey; save(); render(); };
+            card.appendChild(btn);
+          });
+
+          const isWrong = graded && picked && picked !== q.ans;
+          if (graded && picked && ((isWrong && state.autoExp) || state.openExp[q.id])) {
+            const exp = document.createElement("div");
+            exp.className = "exp";
+            exp.textContent = Giải thích (đáp án gốc ${q.ans}): ${q.exp};
+            card.appendChild(exp);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          if (graded && picked && picked === q.ans) {
+            const tBtn = document.createElement("button");
+            tBtn.textContent = state.openExp[q.id] ? "Ẩn giải thích" : "Xem giải thích";
+            tBtn.onclick = () => { state.openExp[q.id] = !state.openExp[q.id]; save(); render(); };
+            meta.appendChild(tBtn);
+          }
+          if (picked) {
+            const rBtn = document.createElement("button");
+            rBtn.textContent = "Chọn lại";
+            rBtn.onclick = () => { delete state.ans[q.id]; delete state.openExp[q.id]; save(); render(); };
+            meta.appendChild(rBtn);
+          }
+          card.appendChild(meta);
+        } else {
+          for (const it of q.items) {
+            const key = ${q.id}_${it.k};
+            const v = state.ans[key];
+            const row = document.createElement("div");
+            row.className = "tf-row";
+            const tfText = document.createElement("div");
+            tfText.className = "tf-text";
+            tfText.textContent = ${it.k}) ${it.text};
+            const btns = document.createElement("div");
+            btns.className = "tf-btns";
+            for (const [val, labelTxt] of [[true, "Đúng"], [false, "Sai"]]) {
+              const b = document.createElement("button");
+              b.textContent = labelTxt;
+              if (graded && typeof v === "boolean") {
+                if (val === it.ans) b.classList.add("ok");
+                if (v === val && val !== it.ans) b.classList.add("bad");
+              } else if (!graded && v === val) {
+                b.classList.add("active");
+              }
+              b.onclick = () => { state.ans[key] = val; save(); render(); };
+              btns.appendChild(b);
+            }
+            row.append(tfText, btns);
+            card.appendChild(row);
+
+            const isItemWrong = graded && typeof v === "boolean" && v !== it.ans;
+            if (graded && typeof v === "boolean" && ((isItemWrong && state.autoExp) || state.openExp[key])) {
+              const exp = document.createElement("div");
+              exp.className = "exp";
+              exp.textContent = Ý ${it.k} (${it.ans ? "Đúng" : "Sai"}): ${it.exp};
+              card.appendChild(exp);
+            }
+          }
+        }
+        app.appendChild(card);
+      });
+
+      const scoreText = graded && stats.totalUnits ? ${((stats.okUnits / stats.totalUnits) * 10).toFixed(2)}/10 : "--/10";
+      document.getElementById("stats").textContent =
+        Đã làm: ${stats.doneQuestions}/${QUESTIONS.length} | Đúng: ${graded ? stats.okUnits : 0}/${stats.totalUnits} | Sai: ${graded ? stats.badUnits : 0} | Điểm: ${scoreText};
+
+      const btnMode = document.getElementById("btnMode");
+      btnMode.textContent = Chấm ngay: ${state.instant ? "BẬT" : "TẮT"};
+      btnMode.classList.toggle("primary", state.instant);
+
+      const btnSubmit = document.getElementById("btnSubmit");
+      btnSubmit.style.display = state.instant ? "none" : "inline-block";
+      btnSubmit.classList.toggle("primary", !state.instant && !state.submitted);
+
+      document.getElementById("btnExp").textContent = Tự hiện giải thích: ${state.autoExp ? "BẬT" : "TẮT"};
+      document.getElementById("btnExp").classList.toggle("active", state.autoExp);
+
+      document.getElementById("btnShuffleOpt").textContent = Xáo đáp án: ${state.shuffleOpt ? "BẬT" : "TẮT"};
+      document.getElementById("btnShuffleOpt").classList.toggle("active", state.shuffleOpt);
+
+      document.getElementById("btnWrongOnly").textContent = Chỉ xem câu sai: ${state.wrongOnly ? "BẬT" : "TẮT"};
+      document.getElementById("btnWrongOnly").classList.toggle("active", state.wrongOnly);
+    }
+
+    document.getElementById("btnMode").onclick = () => {
+      state.instant = !state.instant;
+      if (state.instant) state.submitted = false;
+      save(); render();
+    };
+    document.getElementById("btnSubmit").onclick = () => { state.submitted = true; save(); render(); };
+    document.getElementById("btnExp").onclick = () => { state.autoExp = !state.autoExp; save(); render(); };
+    document.getElementById("btnShuffleQ").onclick = () => { state.order = fisherYates(state.order); save(); render(); };
+    document.getElementById("btnShuffleOpt").onclick = () => {
+      state.shuffleOpt = !state.shuffleOpt;
+      if (state.shuffleOpt) state.optSeed += 1;
+      save(); render();
+    };
+    document.getElementById("btnRestoreOrder").onclick = () => {
+      state.order = QUESTIONS.map(q => q.id);
+      state.shuffleOpt = false;
+      save(); render();
+    };
+    document.getElementById("btnWrongOnly").onclick = () => { state.wrongOnly = !state.wrongOnly; save(); render(); };
+    document.getElementById("btnLoadB9").onclick = () => {
+      const b9Old = {
+        "b9-2_a": true, "b9-2_b": true, "b9-2_c": false, "b9-2_d": false,
+        "b9-5_a": false, "b9-5_b": true, "b9-5_c": false, "b9-5_d": true
+      };
+      state.ans = { ...state.ans, ...b9Old };
+      state.tab = "b9-tf";
+      state.instant = true;
+      save(); render();
+    };
+    document.getElementById("btnReset").onclick = () => {
+      state.ans = {}; state.openExp = {}; state.submitted = false;
+      save(); render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
